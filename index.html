@@ -513,6 +513,8 @@ const positions = {
 
 let bookings = {};
 let feedReady = false;
+let loadedDate = null;
+let requestInFlight = false;
 
 /* GET TODAY'S LONDON DATE */
 function londonDate() {
@@ -534,15 +536,17 @@ function londonDate() {
 
 /* READ SAVED DAILY BOOKINGS */
 async function refreshBookings() {
-
-  const status =
-    document.getElementById("feedStatus");
+  if (requestInFlight) return;
+  const status = document.getElementById("feedStatus");
+  const controller = new AbortController();
+  requestInFlight = true;
+  const timeout = setTimeout(() => controller.abort(), 10000);
 
   try {
 
     const response = await fetch(
       "bookings.json?t=" + Date.now(),
-      { cache: "no-store" }
+      { cache: "no-store", signal: controller.signal }
     );
 
     if (!response.ok) {
@@ -598,6 +602,7 @@ async function refreshBookings() {
 
     bookings = cleanBookings;
     feedReady = true;
+    loadedDate = today;
 
     status.textContent =
       "TODAY'S ENVOY BOOKINGS";
@@ -617,11 +622,12 @@ async function refreshBookings() {
   } catch (err) {
 
     feedReady = false;
+    loadedDate = null;
     bookings = {};
 
     status.textContent =
       "BOOKING DATA UNAVAILABLE — " +
-      err.message;
+      (controller.signal.aborted ? "Request timed out" : err.message);
 
     status.style.color = "#ffc56a";
 
@@ -629,6 +635,9 @@ async function refreshBookings() {
       "lastUpdated"
     ).textContent =
       "Desk availability cannot be confirmed";
+  } finally {
+    clearTimeout(timeout);
+    requestInFlight = false;
   }
 
   render();
@@ -745,14 +754,14 @@ refreshBookings();
 
   The page reads the saved JSON on opening.
 
-  If left open overnight, it checks for
-  the new day and again after 7:10 AM.
+  If left open overnight, it clears yesterday's
+  data at the date change. From 07:10 London time
+  it tries once a minute until today's file loads.
 
   This does not call Envoy's API.
 */
 
 let lastCalendarDate = londonDate();
-let lastMorningCheck = "";
 
 setInterval(() => {
 
@@ -773,18 +782,23 @@ setInterval(() => {
     Number(part("hour")) * 60 +
     Number(part("minute"));
 
-  /* New calendar day */
-  if (today !== lastCalendarDate) {
+  const dateChanged = today !== lastCalendarDate;
+  if (dateChanged) {
     lastCalendarDate = today;
-    refreshBookings();
+    if (loadedDate !== today) {
+      feedReady = false;
+      bookings = {};
+      document.getElementById("feedStatus").textContent =
+        "Waiting for today's bookings";
+      document.getElementById("lastUpdated").textContent = "";
+      render();
+    }
   }
 
-  /* Check today's saved file after 07:10 */
   if (
-    minutes >= 430 &&
-    lastMorningCheck !== today
+    (dateChanged || minutes >= 430) &&
+    (!feedReady || loadedDate !== today)
   ) {
-    lastMorningCheck = today;
     refreshBookings();
   }
 
