@@ -1,34 +1,10 @@
 {
   "ok": true,
-  "date": "2026-12-03",
-  "generatedAt": "2026-12-03T09:32:12.222610Z",
+  "date": "2026-12-04",
+  "generatedAt": "2026-12-04T08:25:05.487991Z",
   "bookings": {
-    "27": "Booked",
-    "13": "Booked",
-    "20": "Booked",
-    "22": "Booked",
-    "8": "Booked",
-    "28": "Booked",
-    "16": "Booked",
-    "24": "Booked",
-    "25": "Booked",
-    "21": "Booked",
-    "3": "Booked",
-    "9": "Booked",
-    "18": "Booked",
-    "6": "Booked",
-    "4": "Booked",
-    "15": "Booked",
-    "19": "Booked",
-    "1": "Booked",
-    "14": "Booked",
-    "2": "Booked",
-    "26": "Booked",
-    "17": "Booked",
-    "10": "Booked",
     "5": "Booked",
-    "7": "Booked",
-    "12": "Booked"
+    "22": "Booked"
   },
   "totalDesks": 28
 }
