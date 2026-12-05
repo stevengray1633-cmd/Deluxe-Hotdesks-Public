@@ -1,10 +1,7 @@
 {
   "ok": true,
-  "date": "2026-12-04",
-  "generatedAt": "2026-12-04T08:25:05.487991Z",
-  "bookings": {
-    "5": "Booked",
-    "22": "Booked"
-  },
+  "date": "2026-12-05",
+  "generatedAt": "2026-12-05T16:01:52.593844Z",
+  "bookings": {},
   "totalDesks": 28
 }
