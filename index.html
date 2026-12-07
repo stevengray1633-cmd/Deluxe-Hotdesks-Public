@@ -514,6 +514,7 @@ const positions = {
 let bookings = {};
 let feedReady = false;
 let loadedDate = null;
+let finalSnapshot = false;
 let requestInFlight = false;
 
 /* GET TODAY'S LONDON DATE */
@@ -603,9 +604,11 @@ async function refreshBookings() {
     bookings = cleanBookings;
     feedReady = true;
     loadedDate = today;
+    finalSnapshot = payload.snapshotStage === "final";
 
-    status.textContent =
-      "TODAY'S ENVOY BOOKINGS";
+    status.textContent = finalSnapshot
+      ? "TODAY'S ENVOY BOOKINGS · FINAL SNAPSHOT"
+      : "TODAY'S ENVOY BOOKINGS";
 
     status.style.color = "#91fa78";
 
@@ -621,6 +624,8 @@ async function refreshBookings() {
 
   } catch (err) {
 
+    if (feedReady && loadedDate === londonDate()) return;
+    finalSnapshot = false;
     feedReady = false;
     loadedDate = null;
     bookings = {};
@@ -755,8 +760,8 @@ refreshBookings();
   The page reads the saved JSON on opening.
 
   If left open overnight, it clears yesterday's
-  data at the date change. From 07:10 London time
-  it tries once a minute until today's file loads.
+  data at the date change. It polls once a minute
+  until the final 10:00-cutoff snapshot arrives.
 
   This does not call Envoy's API.
 */
@@ -767,26 +772,12 @@ setInterval(() => {
 
   const today = londonDate();
 
-  const timeParts =
-    new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Europe/London",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false
-    }).formatToParts(new Date());
-
-  const part = name =>
-    timeParts.find(p => p.type === name).value;
-
-  const minutes =
-    Number(part("hour")) * 60 +
-    Number(part("minute"));
-
   const dateChanged = today !== lastCalendarDate;
   if (dateChanged) {
     lastCalendarDate = today;
     if (loadedDate !== today) {
       feedReady = false;
+      finalSnapshot = false;
       bookings = {};
       document.getElementById("feedStatus").textContent =
         "Waiting for today's bookings";
@@ -795,10 +786,7 @@ setInterval(() => {
     }
   }
 
-  if (
-    (dateChanged || minutes >= 430) &&
-    (!feedReady || loadedDate !== today)
-  ) {
+  if (!feedReady || loadedDate !== today || !finalSnapshot) {
     refreshBookings();
   }
 
