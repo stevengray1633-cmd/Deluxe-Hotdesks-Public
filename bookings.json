@@ -1,8 +1,8 @@
 {
   "ok": true,
   "date": "2026-12-13",
-  "snapshotStage": "preliminary",
-  "generatedAt": "2026-12-13T00:37:22.594080Z",
+  "snapshotStage": "final",
+  "generatedAt": "2026-12-13T09:52:54.641920Z",
   "bookings": {},
   "totalDesks": 28
 }
