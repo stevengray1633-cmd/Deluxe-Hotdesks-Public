@@ -1,8 +1,22 @@
 {
   "ok": true,
-  "date": "2026-12-20",
+  "date": "2026-12-21",
   "snapshotStage": "preliminary",
-  "generatedAt": "2026-12-20T02:04:36.121303Z",
-  "bookings": {},
+  "generatedAt": "2026-12-21T00:13:57.400706Z",
+  "bookings": {
+    "16": "Booked",
+    "8": "Booked",
+    "23": "Booked",
+    "13": "Booked",
+    "5": "Booked",
+    "24": "Booked",
+    "9": "Booked",
+    "14": "Booked",
+    "7": "Booked",
+    "19": "Booked",
+    "3": "Booked",
+    "10": "Booked",
+    "4": "Booked"
+  },
   "totalDesks": 28
 }
