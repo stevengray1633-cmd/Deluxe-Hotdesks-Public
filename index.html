@@ -607,20 +607,26 @@ async function refreshBookings() {
     finalSnapshot = payload.snapshotStage === "final";
 
     status.textContent = finalSnapshot
-      ? "TODAY'S ENVOY BOOKINGS · FINAL SNAPSHOT"
-      : "TODAY'S ENVOY BOOKINGS";
+      ? "FINAL SNAPSHOT"
+      : payload.snapshotStage === "early"
+        ? "EARLY SNAPSHOT · NOT LIVE"
+        : payload.snapshotStage === "preliminary"
+          ? "PRELIMINARY SNAPSHOT · NOT LIVE"
+          : "BOOKINGS SNAPSHOT · NOT LIVE";
 
-    status.style.color = "#91fa78";
+    status.style.color = finalSnapshot ? "#91fa78" : "#ffc56a";
 
     document.getElementById(
       "lastUpdated"
     ).textContent =
-      "Bookings saved at: " +
+      "Captured at " +
       new Intl.DateTimeFormat("en-GB", {
         timeZone: "Europe/London",
         hour: "2-digit",
         minute: "2-digit"
-      }).format(new Date(generated));
+      }).format(new Date(generated)) +
+      " UK time" +
+      (finalSnapshot ? "" : " · Check Envoy for current availability.");
 
   } catch (err) {
 
